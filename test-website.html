@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acme Partner Portal (Simulation)</title>
+  <style>
+    /* Styling for the simulated website to look like a standard enterprise web app */
+    :root {
+      --primary-color: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Simulation Bar Alert */
+    .sim-banner {
+      background-color: #f59e0b;
+      color: #000;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: #0b0f19;
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-brand {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #60a5fa;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-user {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Main Container */
+    .container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    h2 {
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.4;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: #0f172a;
+      color: white;
+      font-size: 0.95rem;
+    }
+
+    input:focus {
+      outline: 2px solid var(--primary-color);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      background-color: var(--primary-color);
+      color: white;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Dashboard Layout */
+    .dashboard-panel {
+      max-width: 800px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background-color: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #3b82f6;
+    }
+
+    .stat-lbl {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* File Import/Upload Panel */
+    .upload-area {
+      border: 2px dashed var(--border-color);
+      border-radius: 8px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      background-color: #0f172a;
+    }
+
+    #upload-status {
+      font-weight: 600;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+
+    #upload-status.success {
+      color: var(--success);
+    }
+
+    #upload-status.uploading {
+      color: #f59e0b;
+    }
+
+    /* Upload list log */
+    .upload-log-section {
+      margin-top: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+    }
+
+    .upload-log-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .upload-log-list {
+      background-color: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 0.5rem;
+      list-style: none;
+    }
+
+    .upload-log-list li {
+      padding: 0.25rem 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .upload-log-list li:last-child {
+      border-bottom: none;
+    }
+
+    .badge-ok {
+      color: var(--success);
+    }
+
+    /* Live Upload Progress overlay for electron */
+    .app-progress-overlay {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #10b981;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      font-size: 0.85rem;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sim-banner">
+    ⚠️ Demonstration Mode: Simulated Acme Partner Portal
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-brand">🏛️ Acme Partner Portal</div>
+    <div class="nav-user" id="nav-user-info">Guest Session</div>
+  </nav>
+
+  <div class="container">
+    <!-- STATE 1: LOGIN -->
+    <div id="login-state" class="panel">
+      <h2>Portal Login</h2>
+      <p>Log in to your partner account to manage data inventories and batch records.</p>
+      
+      <div class="form-group">
+        <label for="username">Partner ID / Email</label>
+        <input type="text" id="username" value="test-partner@acme.com">
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" value="••••••••••••">
+      </div>
+
+      <button class="btn" id="btn-login">Sign In</button>
+    </div>
+
+    <!-- STATE 2: DASHBOARD / ACTIONS -->
+    <div id="dashboard-state" class="panel dashboard-panel" style="display: none;">
+      <h2>Partner Dashboard</h2>
+      <p>Welcome back! You have pending transactions that require database synchronization.</p>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val">Active</div>
+          <div class="stat-lbl">System Status</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">12</div>
+          <div class="stat-lbl">Pending Actions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0%</div>
+          <div class="stat-lbl">Sync Progress</div>
+        </div>
+      </div>
+
+      <p>To import new batch dataset items (max 50 rows per batch upload), click the button below to open the inventory portal.</p>
+      <button class="btn" id="btn-go-import">Go to Data Import →</button>
+    </div>
+
+    <!-- STATE 3: UPLOAD PAGE -->
+    <div id="upload-state" class="panel" style="display: none;">
+      <h2>Batch Inventory Import</h2>
+      <p>Select a data file (CSV, TXT, or Excel) to upload. <strong>Important:</strong> The system database only accepts files up to 50 total rows at a time due to parser limits.</p>
+
+      <div class="upload-area">
+        <input type="file" id="upload-input" accept=".csv,.txt,.tsv,.xls,.xlsx" style="display: none;">
+        <button class="btn" id="btn-browse" style="width: auto; padding: 0.5rem 1.5rem; margin-bottom: 0.5rem;">Browse File...</button>
+        <p style="margin: 0.5rem 0 0 0; font-size: 0.8rem;" id="selected-file-label">No file chosen</p>
+        
+        <div id="upload-status">Ready to upload</div>
+      </div>
+
+      <button class="btn" id="submit-btn" disabled>Submit Batch Record</button>
+
+      <div class="upload-log-section">
+        <div class="upload-log-header">
+          <span>Upload History (This Session)</span>
+          <span id="log-counter">Uploaded: 0</span>
+        </div>
+        <ul class="upload-log-list" id="upload-log">
+          <!-- Dynamically populated uploads -->
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Realtime Electron Progress Indicator widget -->
+  <div class="app-progress-overlay" id="app-progress-widget" style="display: none;">
+    <div class="pulse-dot"></div>
+    <div>Auto-Uploading: <span id="widget-count">0/0</span> <span id="widget-filename" style="color: var(--text-muted); font-size: 0.75rem;"></span></div>
+  </div>
+
+  <script>
+    // State navigation variables
+    const loginState = document.getElementById('login-state');
+    const dashboardState = document.getElementById('dashboard-state');
+    const uploadState = document.getElementById('upload-state');
+
+    // Login action
+    document.getElementById('btn-login').addEventListener('click', () => {
+      loginState.style.display = 'none';
+      dashboardState.style.display = 'block';
+      document.getElementById('nav-user-info').innerText = 'test-partner@acme.com';
+    });
+
+    // Go to upload page
+    document.getElementById('btn-go-import').addEventListener('click', () => {
+      dashboardState.style.display = 'none';
+      uploadState.style.display = 'block';
+    });
+
+    // File input interactions
+    const uploadInput = document.getElementById('upload-input');
+    const btnBrowse = document.getElementById('btn-browse');
+    const selectedFileLabel = document.getElementById('selected-file-label');
+    const submitBtn = document.getElementById('submit-btn');
+    const uploadStatus = document.getElementById('upload-status');
+    const uploadLog = document.getElementById('upload-log');
+    const logCounter = document.getElementById('log-counter');
+
+    let uploadedCount = 0;
+
+    btnBrowse.addEventListener('click', () => {
+      uploadInput.click();
+    });
+
+    uploadInput.addEventListener('change', () => {
+      if (uploadInput.files.length > 0) {
+        const file = uploadInput.files[0];
+        selectedFileLabel.innerText = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+        submitBtn.disabled = false;
+        uploadStatus.className = '';
+        uploadStatus.innerText = 'File loaded. Ready to submit.';
+      } else {
+        selectedFileLabel.innerText = 'No file chosen';
+        submitBtn.disabled = true;
+      }
+    });
+
+    // Handle upload submission
+    submitBtn.addEventListener('click', () => {
+      if (uploadInput.files.length === 0) return;
+      const file = uploadInput.files[0];
+
+      submitBtn.disabled = true;
+      uploadStatus.className = 'uploading';
+      uploadStatus.innerText = 'Uploading Batch Record...';
+
+      // Simulate a network upload delay (400ms)
+      setTimeout(() => {
+        uploadedCount++;
+        uploadStatus.className = 'success';
+        uploadStatus.innerText = `File "${file.name}" uploaded successfully!`;
+        logCounter.innerText = `Uploaded: ${uploadedCount}`;
+
+        // Append to local log list
+        const logItem = document.createElement('li');
+        logItem.innerHTML = `<span>📄 ${file.name}</span><span class="badge-ok">SUCCESS</span>`;
+        uploadLog.appendChild(logItem);
+        uploadLog.scrollTop = uploadLog.scrollHeight;
+
+        // Reset input for the next cycle
+        uploadInput.value = '';
+        selectedFileLabel.innerText = 'No file chosen';
+      }, 400);
+    });
+
+    // Listen to Electron progress events if running in Electron
+    if (window.electronAPI) {
+      const widget = document.getElementById('app-progress-widget');
+      const widgetCount = document.getElementById('widget-count');
+      const widgetFilename = document.getElementById('widget-filename');
+
+      window.electronAPI.onUploadProgressUpdate((data) => {
+        widget.style.display = 'flex';
+        widgetCount.innerText = `${data.current}/${data.total}`;
+        widgetFilename.innerText = `(${data.currentFile})`;
+
+        if (data.current === data.total) {
+          // If we finished uploading all files, inject a completion indicator
+          setTimeout(() => {
+            const completionIndicator = document.createElement('div');
+            completionIndicator.id = 'completion-indicator';
+            completionIndicator.style.display = 'none';
+            document.body.appendChild(completionIndicator);
+            
+            uploadStatus.className = 'success';
+            uploadStatus.innerHTML = `🎉 All ${data.total} batches uploaded successfully!`;
+            widget.style.borderColor = '#10b981';
+            widgetCount.innerHTML = `${data.total}/${data.total} (Done)`;
+          }, 800);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
